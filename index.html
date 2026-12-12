@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유애나 다이어리</title>
+<!-- 구글 폰트: 화면에서 읽기 편한 '노토 산스 KR'을 불러와요 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 차분한 팬의 일기장
+   IDEA: 콘서트 티켓과 무대 조명이 있는 밤
+   PICTURE: 다가오는 일정 3개 D-day 카드 (파스텔 패널)
+   COLOUR/TYPE: 깊은 보라 바탕, 라일락, 산호색 포인트 / 노토 산스 KR (읽기 편한 고딕체)
+   LAYOUT: 위 메뉴 → 첫 화면 → 일정 → 콘서트 → 라이브 클립 → 링크 → 푸터 */
+
+/* ① 색상표: 여기 값만 바꾸면 사이트 전체 색이 바뀌어요 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbf8ff,#14101f);      /* 기본 바탕 */
+  --ink:light-dark(#231a38,#efe9fb);     /* 기본 글자 */
+  --soft:light-dark(#6b5f85,#b7aacd);    /* 흐린 글자 */
+  --deep:#2e1f57;                         /* 진한 보라 (첫 화면) */
+  --lilac:#c9b6f2;                        /* 라일락 */
+  --coral:#ff7a85;                        /* 포인트 색 */
+  --card:light-dark(#ffffff,#1f1830);
+  --line:light-dark(#e6ddf6,#342a4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-0.02em;line-height:1.25;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--soft);margin:0 0 28px}
+.note{font-size:13px;color:var(--soft)}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ===================== ② 위쪽 메뉴 ===================== -->
+<style>
+nav{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:12px max(5vw,16px)}
+nav .logo{font-weight:700;font-size:19px;margin-right:auto;text-decoration:none}
+nav a.m{text-decoration:none;opacity:.85;padding:10px 2px;font-size:15px}
+nav a.m:hover,nav a.m:focus-visible{opacity:1;color:var(--lilac)}
+</style>
+<nav>
+  <a class="logo" href="#home">유애나 다이어리</a>
+  <!-- href="#아이디" 로 같은 페이지 안의 구역으로 이동해요 -->
+  <a class="m" href="#schedule">일정</a>
+  <a class="m" href="#concert">콘서트</a>
+  <a class="m" href="#live">라이브 클립</a>
+  <a class="m" href="#links">공식 채널</a>
+  <a class="m" href="#mycal">내 일정</a>
+</nav>
+
+<!-- ===================== ③ 첫 화면 (홈) ===================== -->
+<style>
+.hero{background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,56px)}
+.hero p{color:#d9cdf5;max-width:30em}
+.heroBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.heroBtns a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:99px;text-decoration:none;font-weight:700;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.heroBtns a:first-child{background:#ff7a85;border-color:#ff7a85}
+.heroBtns a:hover,.heroBtns a:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+/* 다가오는 일정 3개: 파스텔 패널 */
+.next{background:linear-gradient(135deg,#ffd3e2,#d9c8ff 55%,#bfe3ff);color:#2a1d4d;border-radius:26px;padding:22px clamp(14px,3vw,26px);
+  box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.next h2{font-size:22px;margin:0 0 14px}
+.nextList{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.nextList li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:rgba(255,255,255,.82);border-radius:18px;padding:14px 18px}
+.dd{min-width:92px;text-align:center;font-size:clamp(24px,3.2vw,30px);font-weight:800;line-height:1;color:#7d63c9;white-space:nowrap}
+.nextList li:first-child{background:#fff}
+.nextList li:first-child .dd{color:#ff5a6e}
+.nextList strong{display:block;font-size:17px;line-height:1.4}
+.nextList span{font-size:14px;color:#5b4f75}
+.more{display:inline-block;margin-top:14px;font-weight:700;color:#2a1d4d;text-decoration:none;padding:8px 0}
+.more:hover,.more:focus-visible{text-decoration:underline}
+/* 일정 종류별 색 (캘린더에서 사용) */
+.t-콘서트{background:#ff7a85}.t-방송{background:#7d63c9}.t-기념일{background:#f2b705}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+</style>
+<header id="home" class="band hero">
+  <div>
+    <h1>오늘도 지은이와 함께</h1>
+    <p>아이유 공식 일정, 콘서트 소식, 라이브 클립을<br>한 곳에 모아 두는 팬 다이어리예요.</p>
+    <!-- 바로가기 버튼 -->
+    <div class="heroBtns">
+      <a href="#schedule">일정 캘린더 보기</a>
+      <a href="#live">라이브 클립 보기</a>
+    </div>
+    <!-- 내 일정 미리보기 (일정 캘린더 보기 아래): 누르면 calendar.html로 바로 이동해요 -->
+    <div id="mycal" class="mycal" style="margin-top:28px">
+      <h3 class="mycalTitle" style="color:#fff">내 일정</h3>
+      <div class="mycalBox" id="mycalBox">
+        <iframe src="calendar.html" title="내 일정 캘린더 미리보기" tabindex="-1" loading="lazy"></iframe>
+        <a class="mycalGo" href="calendar.html" aria-label="내 일정 캘린더 열기"><span>눌러서 내 일정 열기 →</span></a>
+      </div>
+    </div>
+  </div>
+  <!-- 다가오는 일정 3개: 아래 script에서 가까운 순서로 자동으로 채워져요 -->
+  <div class="next">
+    <h2>다가오는 일정</h2>
+    <ul class="nextList" id="nextList"></ul>
+    <a class="more" href="#schedule">전체 일정 캘린더 보기 →</a>
+  </div>
+</header>
+
+<!-- ===================== ④ 일정 ===================== -->
+<style>
+/* 큰 월간 캘린더 */
+.calHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.calTitle{font-size:20px;font-weight:800}
+.nav{width:44px;height:44px;border-radius:50%;color:inherit;font-size:24px;cursor:pointer}
+.nav:focus-visible{outline:3px solid #7d63c9}
+.big{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,2.5vw,24px)}
+.big .nav{background:var(--bg);border:1px solid var(--line)}
+.bigGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bigGrid .wd{text-align:center;font-size:14px;font-weight:700;color:var(--soft);padding:6px 0}
+.bigGrid .wd:first-child{color:#e2556a}
+.cell{min-height:104px;border-radius:14px;background:var(--bg);padding:8px;display:flex;flex-direction:column;gap:4px}
+.cell.out{opacity:.35}
+.cell.today{outline:2px solid #7d63c9}
+.cell .n{font-size:14px;font-weight:700}
+.chip{font-size:12.5px;line-height:1.35;color:#fff;border-radius:7px;padding:3px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* 이번 달 일정 목록 (캘린더 아래) */
+.monthList{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.monthList li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.monthList time{font-weight:800;white-space:nowrap;min-width:3.2em}
+@media(max-width:600px){.cell{min-height:58px;padding:5px}.cell .chip{font-size:0;padding:0;height:6px;border-radius:3px}}
+.tag{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--lilac);color:var(--deep);white-space:nowrap}
+.tag.c{background:var(--coral);color:#fff}
+</style>
+<section id="schedule" class="band">
+  <div class="wrap">
+    <h2 style="margin-bottom:20px">공식 일정</h2>
+    <!-- 월간 캘린더: 아래 script의 schedule 배열에서 만들어져요 -->
+    <div class="big">
+      <div class="calHead">
+        <button class="nav" data-step="-1" aria-label="이전 달">‹</button>
+        <strong class="calTitle"></strong>
+        <button class="nav" data-step="1" aria-label="다음 달">›</button>
+      </div>
+      <div class="bigGrid" id="bigGrid"></div>
+      <div class="legend"><span><i class="t-콘서트"></i>콘서트</span><span><i class="t-방송"></i>방송</span><span><i class="t-기념일"></i>기념일</span></div>    </div>
+    <!-- 내 일정 미리보기: 누르면 calendar.html(내 일정 전체 화면)으로 바로 이동해요 -->
+    <style>
+    .mycal{margin:0 0 28px}
+    .mycalTitle{font-size:24px;margin:0 0 12px}
+    .mycalBox{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+    /* 캘린더를 620×600 크기로 그린 뒤, 칸 너비에 맞게 줄여서 보여줘요 (아래 script) */
+    .mycalBox iframe{position:absolute;left:0;top:0;width:620px;height:600px;transform-origin:0 0;border:0;pointer-events:none}
+    .mycalGo{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;text-decoration:none;
+      background:linear-gradient(transparent 60%,rgba(46,31,87,.85))}
+    .mycalGo span{color:#fff;font-weight:700;background:var(--coral);padding:10px 20px;border-radius:99px;min-height:44px;display:inline-flex;align-items:center}
+    .mycalGo:focus-visible{outline:3px solid var(--lilac);outline-offset:-6px}
+    </style>
+    <ul class="monthList" id="monthList"></ul>
+    <p class="note">2026년 12월 4일 기준으로 보도된 일정이에요. 바뀔 수 있으니 공식 공지를 꼭 확인하세요.</p>  </div>
+</section>
+
+<!-- ===================== ⑤ 콘서트 ===================== -->
+<style>
+.concert{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) 220px}
+.concert .info{padding:26px}
+.concert h3{font-size:26px;margin-bottom:12px}
+.concert dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0 0 20px}
+.concert dt{color:var(--soft)}.concert dd{margin:0}
+.concert .stub{background:var(--deep);color:#fff;display:grid;place-items:center;text-align:center;padding:20px;border-left:2px dashed var(--lilac)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:99px;
+  background:var(--coral);color:#fff;text-decoration:none;font-weight:700}
+.btn:hover,.btn:focus-visible{filter:brightness(1.08);outline:3px solid var(--lilac);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+/* 도시별 일정도 표 대신 작은 카드 바둑판으로 */
+.tour{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.city{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;line-height:1.5}
+.city b{display:block;font-size:17px;color:var(--coral);white-space:nowrap}
+.city strong{display:block;font-size:16px}
+.city span{font-size:14px;color:var(--soft)}
+.city.past{opacity:.45}
+@media(max-width:620px){.concert{grid-template-columns:1fr}.concert .stub{border-left:0;border-top:2px dashed var(--lilac)}}
+</style>
+<section id="concert" class="band" style="background:light-dark(#f2ecfd,#1a1429)">
+  <div class="wrap">
+    <h2>콘서트 소식</h2>
+    <p class="lead">2026년 11월 23일 공식 계정에 1차 일정이 발표됐어요. 10개 도시, 총 19회 공연이에요.</p>
+    <article class="concert">
+      <div class="info">
+        <h3>2027 IU WORLD TOUR CONCERT</h3>
+        <dl>
+          <dt>기간</dt><dd>2027년 1월 16일 ~ 5월 9일 (1차 발표 기준)</dd>
+          <dt>첫 공연</dt><dd>방콕 라자망갈라 내셔널 스타디움</dd>
+          <dt>예매</dt><dd>아직 발표 전이에요</dd>
+          <dt>한국 공연</dt><dd>1차 일정에는 없고, 추후 발표 예정이에요</dd>
+        </dl>
+        <!-- 공식 공지를 가장 빨리 볼 수 있는 곳으로 연결해요 -->
+        <a class="btn" href="https://berriz.in" target="_blank" rel="noopener">베리즈 공지 보러 가기</a>
+      </div>
+      <div class="stub"><div><div class="note" style="color:#d9cdf5">ADMIT ONE</div><strong style="font-size:28px">UAENA</strong></div></div>
+    </article>
+    <!-- 도시별 일정표: 아래 script의 tour 배열에서 만들어져요 -->
+    <h3 style="font-size:20px;margin:34px 0 14px">도시별 일정 (2027)</h3>
+    <div class="tour" id="tourRows"></div>
+    <p class="note">출처: 톱스타뉴스·재경일보 보도 (2026년 11월). 바뀔 수 있으니 공식 공지를 꼭 확인하세요.</p>
+  </div>
+</section>
+
+<!-- ===================== ⑥ 라이브 클립 ===================== -->
+<style>
+.clipHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.clip{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .2s}
+.clip:hover,.clip:focus-visible{transform:translateY(-4px);outline:3px solid var(--lilac)}
+.thumb{aspect-ratio:16/9;display:grid;place-items:center;position:relative;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play{position:relative}
+.play{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.play::after{content:"";border-left:18px solid var(--coral);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.clip .t{padding:14px 16px}
+.clip h3{font-size:18px;margin-bottom:4px}
+</style>
+<section id="live" class="band">
+  <div class="wrap">
+    <div class="clipHead">
+      <div>
+        <h2>라이브 클립</h2>
+        <p class="lead" style="margin:0">카드를 누르면 아이유 공식 유튜브 '이지금'의 영상으로 바로 가요.</p>
+      </div>
+      <!-- ★ 전체 보기 버튼: 공식 채널에서 'Live Clip'으로 검색한 결과로 이동해요 -->
+      <a class="btn" href="https://www.youtube.com/channel/UC3SyT4_WLHzN7JmHQwKQZww/search?query=Live%20Clip" target="_blank" rel="noopener">채널에서 전체 보기 →</a>
+    </div>
+    <div class="clips" id="clipList"></div>
+    <p class="note" id="clipStatus"></p>
+  </div>
+</section>
+
+<!-- ===================== ⑦ 공식 채널 링크 ===================== -->
+<style>
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.links a{display:block;padding:18px 20px;min-height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none}
+.links a:hover,.links a:focus-visible{border-color:var(--coral)}
+.links b{display:block;font-size:19px}
+.links span{color:var(--soft);font-size:14px}
+</style>
+<section id="links" class="band" style="background:light-dark(#f2ecfd,#1a1429)">
+  <div class="wrap">
+    <h2>공식 채널</h2>
+    <p class="lead">사진은 직접 올리지 않고, 공식 채널로 연결해요.</p>
+    <div class="links">
+      <a href="https://www.youtube.com/channel/UC3SyT4_WLHzN7JmHQwKQZww" target="_blank" rel="noopener"><b>유튜브</b><span>이지금 [IU Official]</span></a>
+      <a href="https://www.instagram.com/dlwlrma/" target="_blank" rel="noopener"><b>인스타그램</b><span>@dlwlrma</span></a>
+      <a href="https://berriz.in" target="_blank" rel="noopener"><b>베리즈</b><span>공식 팬 커뮤니티 · 일정</span></a>
+      <a href="https://cafe.daum.net/IU" target="_blank" rel="noopener"><b>공식 팬카페</b><span>다음 카페</span></a>
+      <a href="https://edam-ent.com" target="_blank" rel="noopener"><b>소속사</b><span>EDAM 엔터테인먼트</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ⑧ 맨 아래 (푸터) ===================== -->
+<footer class="band" style="background:var(--deep);color:#d9cdf5;padding-block:28px;text-align:center;font-size:14px">
+  이 사이트는 팬이 만든 비공식 사이트예요. 모든 영상과 콘텐츠의 권리는 아이유와 소속사에 있어요.
+</footer>
+
+<!-- ===================== ⑨ 자바스크립트 ===================== -->
+<script>
+{
+  /* 날짜 글자('2027-01-16')를 날짜로 바꿔 주는 도우미 함수 */
+  const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  /* ---------- (1) 월드투어 일정: 2026.11.23 1차 발표 기준 ----------
+     start: 첫날, end: 마지막 날 (하루 공연이면 end 생략) */
+  const tour = [
+    { start: '2027-01-16', end: '2027-01-17', city: '방콕, 태국',            venue: '라자망갈라 내셔널 스타디움' },
+    { start: '2027-01-30', end: '2027-01-31', city: '불라칸, 필리핀',        venue: '필리핀 스포츠 스타디움' },
+    { start: '2027-02-13', end: '2027-02-14', city: '가오슝, 대만',          venue: '가오슝 내셔널 스타디움' },
+    { start: '2027-02-27',                    city: '시드니, 호주',          venue: 'ENGIE 스타디움' },
+    { start: '2027-03-06', end: '2027-03-07', city: '싱가포르',              venue: '내셔널 스타디움' },
+    { start: '2027-03-27', end: '2027-03-28', city: '쿠알라룸푸르, 말레이시아', venue: 'TM 스타디움 나시오날' },
+    { start: '2027-04-07', end: '2027-04-08', city: '도쿄, 일본',            venue: '도쿄돔' },
+    { start: '2027-04-17', end: '2027-04-18', city: '타이베이, 대만',        venue: '타이베이돔' },
+    { start: '2027-04-24', end: '2027-04-25', city: '홍콩',                  venue: '카이탁 스타디움' },
+    { start: '2027-05-08', end: '2027-05-09', city: '자카르타, 인도네시아',   venue: '자카르타 국제 스타디움' }
+  ];
+  /* '2027-01-16' → '1.16' 처럼 짧게 보여주기 */
+  const short = s => { const d = toDate(s); return (d.getMonth() + 1) + '.' + d.getDate(); };
+  const range = t => t.end ? short(t.start) + ' – ' + short(t.end) : short(t.start);
+  document.getElementById('tourRows').innerHTML = tour.map(t =>
+    `<div class="city ${toDate(t.end || t.start) < today ? 'past' : ''}">
+       <b>${range(t)}</b><strong>${t.city}</strong><span>${t.venue}</span></div>`
+  ).join('');
+
+  /* ---------- (2) 공식 일정 목록: 이 배열에 한 줄씩 추가하면 캘린더에 나타나요 ----------
+     type은 '콘서트', '방송', '기념일' 중 하나 (색깔이 달라져요) */
+  const schedule = [
+    { date: '2026-12-30', title: '2026 MBC 연기대상 방송 (대상 후보)', type: '방송' },
+    // 투어 일정은 위 tour 배열에서 자동으로 가져와요
+    ...tour.map(t => ({ date: t.start, end: t.end, title: '월드투어 · ' + t.city, type: '콘서트' }))
+  ];
+  /* 매년 돌아오는 기념일 (올해와 내년 것을 자동으로 넣어요) */
+  for (const y of [today.getFullYear(), today.getFullYear() + 1]) {
+    schedule.push({ date: y + '-05-16', title: '아이유 생일', type: '기념일' });
+    schedule.push({ date: y + '-09-18', title: '아이유 데뷔 기념일 (' + (y - 2008) + '주년)', type: '기념일' });
+  }
+
+  /* 여러 날 일정(예: 1.16~1.17)을 하루하루로 펼쳐서 '날짜 → 일정들' 표로 만들어요 */
+  const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const byDay = {};
+  for (const s of schedule) {
+    const end = toDate(s.end || s.date);
+    for (let d = toDate(s.date); d <= end; d.setDate(d.getDate() + 1)) {
+      (byDay[key(d)] ||= []).push(s);
+    }
+  }
+  const upcoming = schedule
+    .filter(s => toDate(s.end || s.date) >= today)
+    .sort((a, b) => toDate(a.date) - toDate(b.date));
+
+  /* ---------- 캘린더 그리기 ---------- */
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  let viewY = today.getFullYear(), viewM = today.getMonth();   // 지금 보고 있는 달
+
+  function monthDays() {          // 이번 달 화면에 들어갈 날짜 칸들
+    const first = new Date(viewY, viewM, 1);
+    const start = new Date(viewY, viewM, 1 - first.getDay());
+    const cells = Math.ceil((first.getDay() + new Date(viewY, viewM + 1, 0).getDate()) / 7) * 7;   // 필요한 주만큼만
+    return Array.from({ length: cells }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  }
+
+  function renderCalendars() {
+    for (const t of document.querySelectorAll('.calTitle')) t.textContent = viewY + '년 ' + (viewM + 1) + '월';
+    const days = monthDays();
+    const head = WD.map(w => `<div class="wd">${w}</div>`).join('');
+
+    // 일정 메뉴의 큰 캘린더 (일정 이름까지 표시)
+    document.getElementById('bigGrid').innerHTML = head + days.map(d => {
+      const k = key(d), ev = byDay[k] || [];
+      return `<div class="cell ${d.getMonth() !== viewM ? 'out' : ''} ${k === key(today) ? 'today' : ''}">
+        <span class="n">${d.getDate()}</span>
+        ${ev.map(s => `<span class="chip t-${s.type}" title="${s.title}">${s.title}</span>`).join('')}</div>`;
+    }).join('');
+
+    // 캘린더 아래 '이번 달 일정' 목록
+    const inMonth = schedule
+      .filter(s => { const a = toDate(s.date), b = toDate(s.end || s.date);
+        return a <= new Date(viewY, viewM + 1, 0) && b >= new Date(viewY, viewM, 1); })
+      .sort((a, b) => toDate(a.date) - toDate(b.date));
+    document.getElementById('monthList').innerHTML = inMonth.length
+      ? inMonth.map(s => `<li><time>${range({ start: s.date, end: s.end })}</time><span style="flex:1">${s.title}</span>
+          <span class="tag ${s.type === '콘서트' ? 'c' : ''}">${s.type}</span></li>`).join('')
+      : '<li>이번 달에는 등록된 일정이 없어요.</li>';
+  }
+
+  /* 이전 달 / 다음 달 버튼 */
+  for (const b of document.querySelectorAll('.nav[data-step]')) {
+    b.addEventListener('click', () => {
+      viewM += Number(b.dataset.step);
+      if (viewM < 0) { viewM = 11; viewY--; }
+      if (viewM > 11) { viewM = 0; viewY++; }
+      renderCalendars();
+    });
+  }
+  renderCalendars();
+
+  /* ---------- (3) 첫 화면: 가장 가까운 일정 3개 + D-day ---------- */
+  const dateText = s => { const d = toDate(s.date);
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' + (s.end ? ' – ' + short(s.end) : ''); };
+  document.getElementById('nextList').innerHTML = upcoming.length
+    ? upcoming.slice(0, 3).map(s => {
+        const days = Math.round((toDate(s.date) - today) / 86400000);   // 하루 = 86,400,000밀리초
+        return `<li><b class="dd">${days <= 0 ? 'D-DAY' : 'D-' + days}</b>
+          <div><strong>${s.title}</strong><span>${dateText(s)} · ${s.type}</span></div></li>`;
+      }).join('')
+    : '<li>등록된 다가오는 일정이 없어요.</li>';
+
+  /* ---------- (4) 라이브 클립: 최신순 자동 업데이트 ----------
+     ★ API_KEY에 유튜브 API 키를 넣으면, 사이트를 열 때마다
+       공식 채널 '이지금'의 업로드 목록을 확인해서 라이브 클립만 골라 최신순으로 보여줘요.
+       새 영상이 올라오면 코드를 안 고쳐도 알아서 맨 앞에 나타나요.
+     ★ 키가 비어 있거나 불러오기에 실패하면 아래 backup 목록을 대신 보여줘요. */
+  const API_KEY = '';                              // 예: 'AIzaSy....'
+  const UPLOADS = 'UU3SyT4_WLHzN7JmHQwKQZww';      // 이지금 채널의 '전체 업로드' 재생목록
+  const MAX_CLIPS = 8;                             // 몇 개까지 보여줄지
+
+  /* 예비 목록 (date는 정렬용, label은 화면에 보이는 날짜) */
+  const backup = [
+    { id: '3RwRrxiG5j4', title: "IU 'Dear my crazy soulmate' Live Clip", date: '2026-09-23', label: '2026.09.23' },
+    { id: 'ezRoEK2ttw0', title: "IU '이 별로부터(Unknown Planet)' Live Clip", date: '2026-09-17', label: '2026.09.17' },
+    { id: 't0lus004uoc', title: "IU 'Last Fantasy' Live Clip", date: '2025-12-24', label: '2025.12.24 · 앙코르 콘서트 THE WINNING' },
+    { id: 'hZpMABioJ2M', title: "IU '이름(Name)' Live Clip", date: '2025-10-02', label: '2025.10.02 · 팬미팅 [Bye, Summer]' },
+    { id: 'ul8wBH265bo', title: "IU '라망(L'amant)' Live Clip", date: '2025-10-01', label: '2025.10 · 팬미팅 [Bye, Summer]' },
+    { id: 'Hm-Ynk7QSpY', title: "IU '크레파스(Crayon)' Live Clip", date: '2025-10-01', label: '2025.10 · 팬미팅 [Bye, Summer]' },
+    { id: 'ax1csKKQnns', title: "IU 'Love wins all' Live Clip", date: '2024-12-04', label: '2024.12.04 · 월드투어 서울' },
+    { id: 'pDvBiB1waBk', title: "IU '바이, 썸머 (Bye summer)' Live Clip", date: '2024-10-03', label: '2024.10 · 앙코르 콘서트 THE WINNING' },
+    { id: '8H1D7XUPNFI', title: "[IU CLIP] '사랑이 잘' LIVE with 오혁", date: '2017-04-10', label: '2017.04' }
+  ];
+  const colors = ['#7d63c9', '#5a46a0', '#3a2a6e', '#ff7a85', '#b49de8', '#4a3a8a'];
+  /* 화면에 넣기 전에 특수문자를 안전하게 바꿔 주기 (영상 제목에 < > 같은 글자가 있어도 안전) */
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  function renderClips(list) {
+    list.sort((a, b) => (a.date < b.date ? 1 : -1));   // 최신순 정렬
+    document.getElementById('clipList').innerHTML = list.slice(0, MAX_CLIPS).map((c, i) =>
+      `<a class="clip" href="https://www.youtube.com/watch?v=${esc(c.id)}" target="_blank" rel="noopener">
+         <div class="thumb" style="background:${colors[i % colors.length]}">
+           <img src="${esc(c.thumb || 'https://i.ytimg.com/vi/' + c.id + '/hqdefault.jpg')}" alt="" loading="lazy" onerror="this.remove()">
+           <div class="play"></div>
+         </div>
+         <div class="t"><h3>${esc(c.title)}</h3><span class="note">${esc(c.label)}</span></div>
+       </a>`
+    ).join('');
+  }
+
+  /* 유튜브에서 최신 업로드를 가져와 라이브 클립만 골라내기 */
+  async function loadLatestClips() {
+    const found = [];
+    let pageToken = '';
+    for (let page = 0; page < 4 && found.length < MAX_CLIPS; page++) {   // 최대 200개 영상까지 확인
+      const url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50'
+        + '&playlistId=' + UPLOADS + '&key=' + API_KEY + (pageToken ? '&pageToken=' + pageToken : '');
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('YouTube API ' + res.status);
+      const data = await res.json();
+      for (const item of data.items || []) {
+        const s = item.snippet;
+        if (/live clip|\[IU CLIP\]/i.test(s.title)) {                  // 제목으로 라이브 클립 구분
+          found.push({
+            id: s.resourceId.videoId,
+            title: s.title,
+            date: s.publishedAt,
+            label: s.publishedAt.slice(0, 10).replace(/-/g, '.'),
+            thumb: (s.thumbnails.high || s.thumbnails.medium || s.thumbnails.default).url
+          });
+        }
+      }
+      pageToken = data.nextPageToken;
+      if (!pageToken) break;
+    }
+    return found;
+  }
+
+  const status = document.getElementById('clipStatus');
+  renderClips([...backup]);                                  // 먼저 예비 목록을 바로 보여주고
+  if (API_KEY) {
+    status.textContent = '최신 라이브 클립을 불러오는 중…';
+    loadLatestClips()
+      .then(list => {
+        if (list.length) renderClips(list);                   // 성공하면 최신 목록으로 바꿔요
+        status.textContent = '유튜브에서 자동으로 불러온 최신 목록이에요.';
+      })
+      .catch(() => { status.textContent = '최신 목록을 불러오지 못해서 저장된 목록을 보여주고 있어요.'; });
+  } else {
+    status.textContent = '저장된 목록을 최신순으로 보여주고 있어요. API 키를 넣으면 새 영상이 자동으로 추가돼요.';
+  }
+}
+</script>
+<script>
+  /* 내 일정 미리보기: 620×600 화면을 칸 너비에 맞춰 줄이고, 칸 높이도 같은 비율로 맞춰요 */
+  (function () {
+    const box = document.getElementById('mycalBox');
+    const fr = box.querySelector('iframe');
+    const W = 620, H = 600;
+    const fit = () => {
+      const s = box.clientWidth / W;
+      fr.style.transform = 'scale(' + s + ')';
+      box.style.height = (H * s) + 'px';
+    };
+    fit();
+    addEventListener('resize', fit);
+  })();
+</script>
+</body>
+</html>
